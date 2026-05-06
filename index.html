@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MapotoApp — by ZB Financial Holdings</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --zb-red: #c0002a;
+  --zb-red-dark: #96001f;
+  --zb-red-mid: #d4003a;
+  --zb-red-soft: rgba(192,0,42,0.1);
+  --zb-red-pale: #fdf0f3;
+  --gold: #c9992a;
+  --gold-light: #f0c050;
+  --gold-pale: #fdf6e3;
+  --ink: #0d0d0f;
+  --ink2: #1a1a1e;
+  --ink3: #2d2d35;
+  --slate: #4a4a5a;
+  --muted: #7a7a8a;
+  --muted2: #a0a0b0;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
+  --surface: #f7f7fb;
+  --surface2: #efeff5;
+  --white: #ffffff;
+  --green: #0f8a4a;
+  --green-soft: rgba(15,138,74,0.1);
+  --green-pale: #edfaf4;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--surface);
+  color: var(--ink);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CURSOR ── */
+#cur { position:fixed;width:9px;height:9px;background:var(--zb-red);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s,width 0.2s,height 0.2s; }
+#cur-ring { position:fixed;width:28px;height:28px;border:1.5px solid rgba(192,0,42,0.3);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%); }
+
+/* ── NAV ── */
+nav {
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding:0 3rem;
+  display:flex;align-items:center;justify-content:space-between;
+  height:64px;
+  box-shadow: 0 1px 12px rgba(0,0,0,0.06);
+}
+.nav-left { display:flex;align-items:center;gap:2.5rem; }
+.logo { display:flex;align-items:center;gap:0.6rem; }
+.logo-mark { width:32px;height:32px;background:var(--zb-red);border-radius:8px;display:flex;align-items:center;justify-content:center; }
+.logo-mark svg { width:18px;height:18px; }
+.logo-name { font-weight:800;font-size:1rem;color:var(--ink);letter-spacing:-0.3px; }
+.logo-name span { color:var(--zb-red); }
+.nav-tabs { display:flex;gap:0;list-style:none; }
+.nav-tabs li a {
+  display:block;padding:0.5rem 1rem;font-size:0.8rem;font-weight:600;color:var(--muted);
+  text-decoration:none;border-radius:6px;transition:all 0.15s;cursor:none;
+}
+.nav-tabs li a:hover { color:var(--ink);background:var(--surface); }
+.nav-tabs li a.active { color:var(--zb-red);background:var(--zb-red-soft); }
+.nav-right { display:flex;align-items:center;gap:1rem; }
+.user-chip { display:flex;align-items:center;gap:0.6rem;padding:0.4rem 0.9rem 0.4rem 0.4rem;background:var(--surface);border:1px solid var(--border2);border-radius:100px; }
+.user-av { width:28px;height:28px;border-radius:50%;background:var(--zb-red);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:white; }
+.user-name { font-size:0.78rem;font-weight:600;color:var(--ink); }
+.notif-btn { width:36px;height:36px;border-radius:8px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;position:relative;cursor:none; }
+.notif-dot { position:absolute;top:6px;right:6px;width:6px;height:6px;background:var(--zb-red);border-radius:50%;border:1.5px solid white; }
+
+/* ── LAYOUT ── */
+.app-shell { display:grid;grid-template-columns:240px 1fr;min-height:100vh;padding-top:64px; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  position:fixed;top:64px;left:0;bottom:0;width:240px;
+  background:var(--white);border-right:1px solid var(--border);
+  padding:1.5rem 0;overflow-y:auto;z-index:100;
+}
+.sidebar-section { margin-bottom:0.5rem; }
+.sidebar-label { font-size:0.62rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);padding:0.5rem 1.4rem;margin-bottom:0.2rem; }
+.sidebar-item {
+  display:flex;align-items:center;gap:0.75rem;
+  padding:0.65rem 1.4rem;font-size:0.83rem;font-weight:600;color:var(--slate);
+  cursor:none;transition:all 0.15s;border-left:2.5px solid transparent;text-decoration:none;
+}
+.sidebar-item:hover { color:var(--ink);background:var(--surface);border-left-color:var(--border2); }
+.sidebar-item.active { color:var(--zb-red);background:var(--zb-red-soft);border-left-color:var(--zb-red); }
+.sidebar-item svg { width:16px;height:16px;flex-shrink:0; }
+.sidebar-badge { margin-left:auto;background:var(--zb-red);color:white;font-size:0.6rem;font-weight:800;padding:1px 5px;border-radius:100px; }
+.sidebar-divider { border:none;border-top:1px solid var(--border);margin:0.75rem 1.4rem; }
+
+/* ── MAIN CONTENT ── */
+.main { margin-left:240px;padding:2rem 2.5rem;min-height:calc(100vh - 64px); }
+
+/* ── PAGE TABS ── */
+.page-tabs { display:flex;gap:0.3rem;margin-bottom:2rem;background:var(--surface2);padding:3px;border-radius:10px;width:fit-content; }
+.ptab { padding:0.45rem 1.2rem;border-radius:7px;font-size:0.8rem;font-weight:600;color:var(--muted);cursor:none;transition:all 0.15s; }
+.ptab.active { background:var(--white);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,0.1); }
+
+/* ── DASHBOARD ── */
+.page { display:none; }
+.page.active { display:block; }
+
+.db-greeting { margin-bottom:2rem; }
+.db-greeting h1 { font-size:1.5rem;font-weight:800;color:var(--ink);letter-spacing:-0.3px; }
+.db-greeting p { font-size:0.85rem;color:var(--muted);margin-top:0.2rem; }
+
+/* BALANCE CARDS */
+.balance-row { display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:1rem;margin-bottom:1.5rem; }
+.bal-card { border-radius:14px;padding:1.5rem;position:relative;overflow:hidden; }
+.bal-card.primary { background:linear-gradient(135deg, var(--zb-red-dark) 0%, var(--zb-red-mid) 60%, #e8103a 100%);color:white; }
+.bal-card.secondary { background:var(--white);border:1px solid var(--border);color:var(--ink); }
+.bal-label { font-size:0.72rem;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;opacity:0.7;margin-bottom:0.7rem; }
+.bal-amount { font-family:'DM Serif Display',serif;font-size:2rem;font-weight:400;line-height:1;margin-bottom:0.3rem; }
+.bal-amount.small { font-size:1.5rem; }
+.bal-sub { font-size:0.72rem;opacity:0.65; }
+.bal-card.primary .bal-sub { opacity:0.7; }
+.bal-card.secondary .bal-sub { color:var(--muted); }
+.bal-pattern { position:absolute;right:-20px;bottom:-20px;width:120px;height:120px;border-radius:50%;border:30px solid rgba(255,255,255,0.06);pointer-events:none; }
+.bal-change { display:inline-flex;align-items:center;gap:3px;font-size:0.7rem;font-weight:700;margin-top:0.5rem; }
+.bal-change.up { color:#6ee89a; }
+.bal-change.dn { color:#ff8080; }
+
+/* QUICK ACTIONS */
+.quick-actions { display:grid;grid-template-columns:repeat(5,1fr);gap:0.8rem;margin-bottom:1.5rem; }
+.qa-btn { display:flex;flex-direction:column;align-items:center;gap:0.5rem;padding:1rem 0.5rem;background:var(--white);border:1px solid var(--border);border-radius:12px;cursor:none;transition:all 0.15s;text-align:center; }
+.qa-btn:hover { border-color:var(--zb-red);background:var(--zb-red-pale); }
+.qa-icon { width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center; }
+.qa-icon svg { width:18px;height:18px; }
+.qa-label { font-size:0.72rem;font-weight:700;color:var(--slate); }
+
+/* TWO COLUMN */
+.two-col { display:grid;grid-template-columns:1.3fr 1fr;gap:1.2rem; }
+
+/* SECTION CARDS */
+.s-card { background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden; }
+.s-card-header { padding:1.1rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between; }
+.s-card-title { font-size:0.88rem;font-weight:700;color:var(--ink); }
+.s-card-action { font-size:0.75rem;font-weight:600;color:var(--zb-red);cursor:none; }
+.s-card-body { padding:1.2rem 1.4rem; }
+
+/* TRANSACTION LIST */
+.tx-item { display:flex;align-items:center;gap:0.8rem;padding:0.65rem 0;border-bottom:1px solid var(--border); }
+.tx-item:last-child { border-bottom:none; }
+.tx-av { width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+.tx-av svg { width:16px;height:16px; }
+.tx-info { flex:1; }
+.tx-name { font-size:0.82rem;font-weight:600;color:var(--ink); }
+.tx-date { font-size:0.7rem;color:var(--muted); }
+.tx-amount { font-size:0.88rem;font-weight:700; }
+.tx-amount.cr { color:var(--green); }
+.tx-amount.dr { color:var(--slate); }
+
+/* MAPOTO SCORE WIDGET */
+.score-widget { text-align:center;padding:0.5rem 0 1rem; }
+.score-arc-wrap { position:relative;width:130px;height:130px;margin:0 auto 1rem; }
+.score-arc-wrap svg { width:100%;height:100%; }
+.score-num-overlay { position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center; }
+.score-big { font-family:'DM Serif Display',serif;font-size:2rem;color:var(--ink);line-height:1; }
+.score-tiny { font-size:0.6rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-top:2px; }
+.score-tier-pill { display:inline-block;padding:0.3rem 0.9rem;border-radius:100px;font-size:0.72rem;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:0.7rem; }
+.score-bar-row { display:flex;flex-direction:column;gap:0.5rem;text-align:left; }
+.sbr { display:flex;align-items:center;gap:0.6rem;font-size:0.72rem; }
+.sbr-label { width:90px;color:var(--muted);flex-shrink:0; }
+.sbr-track { flex:1;height:4px;background:var(--surface2);border-radius:2px;overflow:hidden; }
+.sbr-fill { height:100%;border-radius:2px;transition:width 0.8s ease; }
+.sbr-val { width:32px;text-align:right;font-weight:700;font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--ink); }
+
+/* ── GROUP PAGE ── */
+.group-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem; }
+.group-header h2 { font-size:1.2rem;font-weight:800; }
+.btn-new-group { display:inline-flex;align-items:center;gap:0.5rem;padding:0.6rem 1.2rem;background:var(--zb-red);color:white;border-radius:8px;font-size:0.8rem;font-weight:700;border:none;cursor:none;transition:background 0.15s; }
+.btn-new-group:hover { background:var(--zb-red-dark); }
+
+.groups-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem; }
+.g-card { background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:none;transition:all 0.2s; }
+.g-card:hover { border-color:var(--zb-red);box-shadow:0 4px 20px rgba(192,0,42,0.08); }
+.g-card-top { padding:1.2rem;border-bottom:1px solid var(--border); }
+.g-card-label { font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted2);margin-bottom:0.5rem; }
+.g-card-name { font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:0.2rem; }
+.g-card-members { font-size:0.72rem;color:var(--muted); }
+.g-card-bottom { padding:1rem 1.2rem; }
+.g-progress-label { display:flex;justify-content:space-between;font-size:0.72rem;margin-bottom:0.4rem; }
+.g-progress-label .gl { color:var(--muted); }
+.g-progress-label .gr { font-weight:700;color:var(--ink); }
+.g-progress-track { height:5px;background:var(--surface2);border-radius:3px;margin-bottom:0.8rem; }
+.g-progress-fill { height:100%;border-radius:3px;background:linear-gradient(90deg, var(--zb-red), var(--gold)); }
+.g-stats { display:flex;gap:1rem; }
+.g-stat { }
+.g-stat-val { font-family:'JetBrains Mono',monospace;font-size:0.82rem;font-weight:500;color:var(--ink); }
+.g-stat-lbl { font-size:0.65rem;color:var(--muted);margin-top:1px; }
+
+.g-detail { background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-top:1rem; }
+.g-detail-header { padding:1.2rem 1.4rem;background:linear-gradient(135deg,var(--zb-red-dark),var(--zb-red-mid));color:white; }
+.g-detail-header h3 { font-size:1.1rem;font-weight:800;margin-bottom:0.2rem; }
+.g-detail-header p { font-size:0.75rem;opacity:0.7; }
+.g-detail-stats { display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--border); }
+.gds { padding:1rem 1.2rem;border-right:1px solid var(--border); }
+.gds:last-child { border-right:none; }
+.gds-val { font-family:'DM Serif Display',serif;font-size:1.3rem;color:var(--ink);margin-bottom:0.2rem; }
+.gds-lbl { font-size:0.67rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px; }
+
+.member-table { width:100%;border-collapse:collapse; }
+.member-table th { font-size:0.67rem;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--muted);padding:0.7rem 1.2rem;background:var(--surface);text-align:left;border-bottom:1px solid var(--border); }
+.member-table td { padding:0.8rem 1.2rem;font-size:0.82rem;border-bottom:1px solid var(--border); }
+.member-table tr:last-child td { border-bottom:none; }
+.mem-av { width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;margin-right:0.5rem;vertical-align:middle; }
+.status-badge { display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:100px;font-size:0.67rem;font-weight:700; }
+.status-badge.paid { background:var(--green-pale);color:var(--green); }
+.status-badge.pending { background:#fff8e6;color:#8a6500; }
+.status-badge.missed { background:#fff0f0;color:#c00020; }
+
+/* ── INVEST PAGE ── */
+.invest-grid { display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.5rem; }
+.inv-product { background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden; }
+.inv-product-header { padding:1.2rem;display:flex;align-items:center;gap:0.8rem;border-bottom:1px solid var(--border); }
+.inv-product-icon { width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center; }
+.inv-product-icon svg { width:20px;height:20px; }
+.inv-product-name { font-size:0.9rem;font-weight:700; }
+.inv-product-cat { font-size:0.68rem;color:var(--muted); }
+.inv-product-body { padding:1.2rem; }
+.inv-rate { font-family:'DM Serif Display',serif;font-size:2rem;color:var(--ink);margin-bottom:0.2rem; }
+.inv-rate-label { font-size:0.72rem;color:var(--muted);margin-bottom:1rem; }
+.inv-bar-track { height:4px;background:var(--surface2);border-radius:2px;margin-bottom:0.6rem; }
+.inv-bar-fill { height:100%;border-radius:2px; }
+.inv-detail-row { display:flex;justify-content:space-between;font-size:0.75rem;margin-top:0.5rem; }
+.inv-detail-row .k { color:var(--muted); }
+.inv-detail-row .v { font-weight:600;color:var(--ink); }
+.inv-cta { display:block;width:100%;margin-top:1rem;padding:0.65rem;background:var(--zb-red-soft);color:var(--zb-red);border:1px solid rgba(192,0,42,0.2);border-radius:8px;font-size:0.78rem;font-weight:700;text-align:center;cursor:none;transition:all 0.15s;font-family:inherit; }
+.inv-cta:hover { background:var(--zb-red);color:white; }
+
+.portfolio-table-wrap { background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:1.5rem; }
+.table-title { padding:1rem 1.4rem;border-bottom:1px solid var(--border);font-size:0.88rem;font-weight:700; }
+.port-table { width:100%;border-collapse:collapse; }
+.port-table th { font-size:0.67rem;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--muted);padding:0.7rem 1.4rem;background:var(--surface);text-align:left; }
+.port-table td { padding:0.85rem 1.4rem;font-size:0.82rem;border-top:1px solid var(--border); }
+.port-gain { font-weight:700; }
+.port-gain.pos { color:var(--green); }
+.port-gain.neg { color:var(--zb-red); }
+
+/* ── CHAT PAGE ── */
+.chat-layout { display:grid;grid-template-columns:280px 1fr;gap:1.2rem;height:calc(100vh - 180px); }
+.chat-left-panel { display:flex;flex-direction:column;gap:1rem; }
+.chat-info { background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.2rem; }
+.chat-info-title { font-size:0.82rem;font-weight:700;margin-bottom:0.8rem; }
+.lang-chips { display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:1rem; }
+.lang-chip { padding:0.3rem 0.8rem;border-radius:100px;font-size:0.7rem;font-weight:700; }
+.lang-chip.shona { background:#fdf0f3;color:var(--zb-red);border:1px solid rgba(192,0,42,0.2); }
+.lang-chip.ndebele { background:var(--gold-pale);color:#7a5500;border:1px solid rgba(201,153,42,0.3); }
+.lang-chip.english { background:var(--surface2);color:var(--slate);border:1px solid var(--border2); }
+.prompt-list { display:flex;flex-direction:column;gap:0.5rem; }
+.p-chip { padding:0.65rem 0.85rem;background:var(--surface);border:1px solid var(--border);border-radius:9px;font-size:0.75rem;color:var(--slate);cursor:none;transition:all 0.15s; }
+.p-chip:hover { border-color:var(--zb-red);color:var(--ink);background:var(--zb-red-pale); }
+.p-chip-lang { font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--zb-red);display:block;margin-bottom:2px; }
+
+.chat-main { background:var(--white);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;overflow:hidden; }
+.chat-top { padding:0.9rem 1.2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0.8rem; }
+.chat-top-av { width:36px;height:36px;background:var(--zb-red);border-radius:10px;display:flex;align-items:center;justify-content:center; }
+.chat-top-av svg { width:18px;height:18px; }
+.chat-top-name { font-size:0.88rem;font-weight:700; }
+.chat-top-sub { font-size:0.68rem;color:var(--muted); }
+.chat-top-status { margin-left:auto;display:flex;align-items:center;gap:4px;font-size:0.7rem;font-weight:600;color:var(--green); }
+.chat-top-status::before { content:'';width:6px;height:6px;background:var(--green);border-radius:50%; }
+.chat-msgs { flex:1;overflow-y:auto;padding:1.2rem;display:flex;flex-direction:column;gap:0.9rem;min-height:0; }
+.chat-msgs::-webkit-scrollbar { width:4px; }
+.chat-msgs::-webkit-scrollbar-thumb { background:var(--border2);border-radius:2px; }
+.cmsg { display:flex;gap:0.6rem; }
+.cmsg.user { flex-direction:row-reverse; }
+.cmsg-av { width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex-shrink:0; }
+.cmsg-av.ai { background:var(--zb-red);color:white; }
+.cmsg-av.us { background:var(--surface2);color:var(--ink);border:1px solid var(--border2); }
+.cmsg-bubble { max-width:78%;padding:0.75rem 1rem;border-radius:12px;font-size:0.8rem;line-height:1.65; }
+.cmsg-bubble.ai { background:var(--surface);border:1px solid var(--border);color:var(--ink);border-bottom-left-radius:3px; }
+.cmsg-bubble.us { background:var(--zb-red);color:white;border-bottom-right-radius:3px; }
+.cmsg-lang { font-size:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--zb-red);display:block;margin-bottom:4px; }
+.cmsg-bubble.us .cmsg-lang { color:rgba(255,255,255,0.6); }
+.chat-bottom { padding:0.9rem;border-top:1px solid var(--border);display:flex;gap:0.6rem; }
+.chat-inp { flex:1;padding:0.6rem 1rem;background:var(--surface);border:1px solid var(--border2);border-radius:9px;font-size:0.82rem;font-family:inherit;outline:none;color:var(--ink);transition:border-color 0.15s; }
+.chat-inp:focus { border-color:var(--zb-red); }
+.chat-inp::placeholder { color:var(--muted2); }
+.chat-send { width:38px;height:38px;background:var(--zb-red);border:none;border-radius:9px;cursor:none;display:flex;align-items:center;justify-content:center;transition:background 0.15s; }
+.chat-send:hover { background:var(--zb-red-dark); }
+.chat-send svg { width:14px;height:14px; }
+
+/* ── SIMULATOR PAGE ── */
+.sim-layout { display:grid;grid-template-columns:1fr 360px;gap:1.5rem; }
+.sim-controls-card { background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.5rem; }
+.sim-controls-card h3 { font-size:1rem;font-weight:800;margin-bottom:1.5rem; }
+.ctrl-group { margin-bottom:1.3rem; }
+.ctrl-label { display:flex;justify-content:space-between;font-size:0.78rem;font-weight:600;color:var(--ink);margin-bottom:0.5rem; }
+.ctrl-label span { font-family:'JetBrains Mono',monospace;font-size:0.78rem;color:var(--zb-red);font-weight:500; }
+input[type=range] { -webkit-appearance:none;appearance:none;width:100%;height:4px;background:var(--surface2);border-radius:2px;outline:none;cursor:none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none;appearance:none;width:16px;height:16px;background:var(--zb-red);border-radius:50%;cursor:none;border:2.5px solid white;box-shadow:0 0 0 1px var(--border2); }
+.ctrl-hint { font-size:0.68rem;color:var(--muted);margin-top:0.35rem; }
+
+.score-result-card { background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden; }
+.src-header { padding:1.5rem;background:linear-gradient(135deg,var(--zb-red-dark),var(--zb-red-mid));color:white;text-align:center; }
+.src-gauge { position:relative;width:140px;height:140px;margin:0 auto 1rem; }
+.src-gauge svg { width:100%;height:100%; }
+.src-gauge-num { position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center; }
+.src-num { font-family:'DM Serif Display',serif;font-size:2.5rem;color:white;line-height:1; }
+.src-lbl { font-size:0.65rem;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.6);margin-top:2px; }
+.src-tier { display:inline-block;padding:0.3rem 1rem;border-radius:100px;font-size:0.72rem;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;margin-bottom:0.4rem; }
+.src-desc-text { font-size:0.78rem;opacity:0.75;max-width:280px;line-height:1.5; }
+
+.src-body { padding:1.2rem; }
+.eligibility-grid { display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:1.2rem; }
+.elig-item { display:flex;align-items:center;gap:0.5rem;padding:0.6rem;border-radius:8px;font-size:0.75rem;font-weight:600; }
+.elig-item.on { background:var(--green-pale);color:var(--green); }
+.elig-item.off { background:var(--surface);color:var(--muted);text-decoration:line-through; }
+.elig-dot { width:7px;height:7px;border-radius:50%;flex-shrink:0; }
+.elig-item.on .elig-dot { background:var(--green); }
+.elig-item.off .elig-dot { background:var(--muted2); }
+
+.breakdown-list { display:flex;flex-direction:column;gap:0.5rem; }
+.bd-row { display:flex;align-items:center;gap:0.6rem; }
+.bd-label { font-size:0.68rem;color:var(--muted);width:110px;flex-shrink:0; }
+.bd-track { flex:1;height:4px;background:var(--surface2);border-radius:2px;overflow:hidden; }
+.bd-fill { height:100%;background:linear-gradient(90deg,var(--zb-red),var(--gold));border-radius:2px;transition:width 0.5s ease; }
+.bd-val { font-family:'JetBrains Mono',monospace;font-size:0.65rem;color:var(--muted);width:40px;text-align:right; }
+
+/* animations */
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)} }
+.fade-in { animation:fadeUp 0.4s ease forwards; }
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="logo-name"><span>Mapoto</span>App <span style="color:var(--muted);font-weight:400;font-size:0.75rem;">by ZB Financial Holdings</span></div>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="notif-btn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--slate)" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+      <div class="notif-dot"></div>
+    </div>
+    <div class="user-chip">
+      <div class="user-av">RT</div>
+      <div class="user-name">Rutendo T.</div>
+    </div>
+  </div>
+</nav>
+
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Main</div>
+      <a href="#" class="sidebar-item active" onclick="showPage('dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </a>
+      <a href="#" class="sidebar-item" onclick="showPage('groups',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        My Groups
+        <span class="sidebar-badge">3</span>
+      </a>
+      <a href="#" class="sidebar-item" onclick="showPage('invest',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        Investments
+      </a>
+      <a href="#" class="sidebar-item" onclick="showPage('score',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        MapotoScore™
+      </a>
+      <a href="#" class="sidebar-item" onclick="showPage('chat',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        MapotoAI
+      </a>
+    </div>
+    <hr class="sidebar-divider">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Banking</div>
+      <a href="#" class="sidebar-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4a2 2 0 012 2v6a2 2 0 01-2 2h-4m-5-4v2"/></svg>
+        Transfer
+      </a>
+      <a href="#" class="sidebar-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Branch Locator
+      </a>
+    </div>
+    <hr class="sidebar-divider">
+    <div style="padding:1rem 1.4rem;">
+      <div style="background:var(--zb-red-soft);border:1px solid rgba(192,0,42,0.15);border-radius:10px;padding:1rem;">
+        <div style="font-size:0.7rem;font-weight:700;color:var(--zb-red);margin-bottom:0.4rem;">USSD Access</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:1rem;font-weight:700;color:var(--ink);margin-bottom:0.3rem;">*440*600#</div>
+        <div style="font-size:0.68rem;color:var(--muted);line-height:1.4;">Works on any phone. No data needed.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active" id="page-dashboard">
+      <div class="db-greeting">
+        <h1>Good morning, Rutendo 👋</h1>
+        <p>Wednesday, 7 May 2025 · Mkoba, Gweru · All 3 groups active</p>
+      </div>
+
+      <div class="balance-row">
+        <div class="bal-card primary">
+          <div class="bal-pattern"></div>
+          <div class="bal-label">Total Savings Managed</div>
+          <div class="bal-amount">$1,240.50</div>
+          <div class="bal-change up">↑ +$85 this month</div>
+          <div class="bal-sub" style="margin-top:0.6rem;">Across 3 active groups · 26 members</div>
+        </div>
+        <div class="bal-card secondary">
+          <div class="bal-label">My MapotoScore™</div>
+          <div class="bal-amount small" style="color:var(--zb-red);">726</div>
+          <div class="bal-change up">↑ +18 pts last round</div>
+          <div class="bal-sub">Established · ZSE eligible</div>
+        </div>
+        <div class="bal-card secondary">
+          <div class="bal-label">Investment Returns</div>
+          <div class="bal-amount small" style="color:var(--green);">+$48.20</div>
+          <div class="bal-change up">↑ 12.4% annualised</div>
+          <div class="bal-sub">ZSE Unit Trust · 6 months</div>
+        </div>
+      </div>
+
+      <!-- QUICK ACTIONS -->
+      <div class="quick-actions">
+        <div class="qa-btn" onclick="showPage('groups',document.querySelector('.sidebar-item:nth-child(2)'))">
+          <div class="qa-icon" style="background:#fff0f3;"><svg viewBox="0 0 24 24" fill="none" stroke="var(--zb-red)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
+          <div class="qa-label">My Groups</div>
+        </div>
+        <div class="qa-btn">
+          <div class="qa-icon" style="background:#f0fdf6;"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></div>
+          <div class="qa-label">Pay Round</div>
+        </div>
+        <div class="qa-btn" onclick="showPage('invest',null)">
+          <div class="qa-icon" style="background:#fdf9ee;"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg></div>
+          <div class="qa-label">Invest Pool</div>
+        </div>
+        <div class="qa-btn" onclick="showPage('chat',null)">
+          <div class="qa-icon" style="background:#f0f0ff;"><svg viewBox="0 0 24 24" fill="none" stroke="#5040c0" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+          <div class="qa-label">Ask MapotoAI</div>
+        </div>
+        <div class="qa-btn">
+          <div class="qa-icon" style="background:#fff5f0;"><svg viewBox="0 0 24 24" fill="none" stroke="#c06000" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg></div>
+          <div class="qa-label">Apply Loan</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- RECENT TRANSACTIONS -->
+        <div class="s-card">
+          <div class="s-card-header">
+            <div class="s-card-title">Recent Group Activity</div>
+            <div class="s-card-action">View all →</div>
+          </div>
+          <div class="s-card-body" style="padding:0.5rem 1.4rem;">
+            <div class="tx-item">
+              <div class="tx-av" style="background:#f0fdf6;"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" width="16" height="16"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="tx-info"><div class="tx-name">Mkoba Ladies Circle — Round 4</div><div class="tx-date">Today · 09:14</div></div>
+              <div class="tx-amount cr">+$20.00</div>
+            </div>
+            <div class="tx-item">
+              <div class="tx-av" style="background:var(--zb-red-soft);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--zb-red)" stroke-width="2" width="16" height="16"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+              <div class="tx-info"><div class="tx-name">ZSE Unit Trust — Dividend</div><div class="tx-date">Yesterday · 14:32</div></div>
+              <div class="tx-amount cr">+$8.20</div>
+            </div>
+            <div class="tx-item">
+              <div class="tx-av" style="background:var(--surface2);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--slate)" stroke-width="2" width="16" height="16"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div>
+              <div class="tx-info"><div class="tx-name">Payout to Sisi Nomsa</div><div class="tx-date">Mon 5 May · 11:00</div></div>
+              <div class="tx-amount dr">−$340.00</div>
+            </div>
+            <div class="tx-item">
+              <div class="tx-av" style="background:#f0fdf6;"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" width="16" height="16"><polyline points="20 6 9 17 4 12"/></svg></div>
+              <div class="tx-info"><div class="tx-name">Burial Society — Contribution</div><div class="tx-date">Fri 2 May · 08:55</div></div>
+              <div class="tx-amount cr">+$15.00</div>
+            </div>
+            <div class="tx-item">
+              <div class="tx-av" style="background:#fdf9ee;"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" width="16" height="16"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4a2 2 0 012 2v6a2 2 0 01-2 2h-4"/></svg></div>
+              <div class="tx-info"><div class="tx-name">T-Bill purchase — Gweru Group</div><div class="tx-date">Thu 1 May · 16:20</div></div>
+              <div class="tx-amount dr">−$100.00</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAPOTO SCORE SIDEBAR -->
+        <div class="s-card">
+          <div class="s-card-header">
+            <div class="s-card-title">MapotoScore™</div>
+            <div class="s-card-action" onclick="showPage('score',null)">Simulate →</div>
+          </div>
+          <div class="s-card-body">
+            <div class="score-widget">
+              <div class="score-arc-wrap">
+                <svg viewBox="0 0 130 130" fill="none">
+                  <circle cx="65" cy="65" r="54" stroke="var(--surface2)" stroke-width="9"/>
+                  <circle cx="65" cy="65" r="54" stroke="url(#dashGrad)" stroke-width="9" stroke-linecap="round"
+                    stroke-dasharray="339.3" stroke-dashoffset="84"
+                    transform="rotate(-90 65 65)"/>
+                  <defs>
+                    <linearGradient id="dashGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="var(--zb-red)"/>
+                      <stop offset="100%" stop-color="var(--gold)"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div class="score-num-overlay">
+                  <div class="score-big">726</div>
+                  <div class="score-tiny">MapotoScore™</div>
+                </div>
+              </div>
+              <div class="score-tier-pill" style="background:var(--green-pale);color:var(--green);">ESTABLISHED</div>
+              <div class="score-bar-row">
+                <div class="sbr"><span class="sbr-label">Tenure</span><div class="sbr-track"><div class="sbr-fill" style="width:75%;background:var(--zb-red);"></div></div><span class="sbr-val">225</span></div>
+                <div class="sbr"><span class="sbr-label">Reliability</span><div class="sbr-track"><div class="sbr-fill" style="width:88%;background:var(--gold);"></div></div><span class="sbr-val">176</span></div>
+                <div class="sbr"><span class="sbr-label">Amount</span><div class="sbr-track"><div class="sbr-fill" style="width:60%;background:var(--green);"></div></div><span class="sbr-val">90</span></div>
+                <div class="sbr"><span class="sbr-label">Groups</span><div class="sbr-track"><div class="sbr-fill" style="width:70%;background:var(--zb-red);"></div></div><span class="sbr-val">140</span></div>
+                <div class="sbr"><span class="sbr-label">Members</span><div class="sbr-track"><div class="sbr-fill" style="width:50%;background:var(--gold);"></div></div><span class="sbr-val">38</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── GROUPS PAGE ── -->
+    <div class="page" id="page-groups">
+      <div class="group-header">
+        <div>
+          <h2>My Savings Groups</h2>
+          <p style="font-size:0.82rem;color:var(--muted);margin-top:0.2rem;">3 active · $1,240.50 total pool · 26 members</p>
+        </div>
+        <button class="btn-new-group">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          New Group
+        </button>
+      </div>
+
+      <div class="groups-grid">
+        <div class="g-card" onclick="showGroupDetail('mkoba')">
+          <div class="g-card-top">
+            <div class="g-card-label">Rotating · Monthly</div>
+            <div class="g-card-name">Mkoba Ladies Circle</div>
+            <div class="g-card-members">12 members · Admin: You</div>
+          </div>
+          <div class="g-card-bottom">
+            <div class="g-progress-label"><span class="gl">Round 4 of 8</span><span class="gr">50%</span></div>
+            <div class="g-progress-track"><div class="g-progress-fill" style="width:50%"></div></div>
+            <div class="g-stats">
+              <div class="g-stat"><div class="g-stat-val">$340</div><div class="g-stat-lbl">Pool</div></div>
+              <div class="g-stat"><div class="g-stat-val">$28.33</div><div class="g-stat-lbl">Monthly</div></div>
+              <div class="g-stat"><div class="g-stat-val" style="color:var(--green);">100%</div><div class="g-stat-lbl">Paid</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="g-card" onclick="showGroupDetail('gweru')">
+          <div class="g-card-top">
+            <div class="g-card-label">Investment · Quarterly</div>
+            <div class="g-card-name">Gweru Professionals</div>
+            <div class="g-card-members">8 members · Admin: Tinashe M.</div>
+          </div>
+          <div class="g-card-bottom">
+            <div class="g-progress-label"><span class="gl">Quarter 2 of 4</span><span class="gr">75%</span></div>
+            <div class="g-progress-track"><div class="g-progress-fill" style="width:75%"></div></div>
+            <div class="g-stats">
+              <div class="g-stat"><div class="g-stat-val">$560</div><div class="g-stat-lbl">Pool</div></div>
+              <div class="g-stat"><div class="g-stat-val">$70</div><div class="g-stat-lbl">Monthly</div></div>
+              <div class="g-stat"><div class="g-stat-val" style="color:#c08000;">87%</div><div class="g-stat-lbl">Paid</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="g-card" onclick="showGroupDetail('burial')">
+          <div class="g-card-top">
+            <div class="g-card-label">Burial Society · Ongoing</div>
+            <div class="g-card-name">Chikando Welfare</div>
+            <div class="g-card-members">6 members · All verified</div>
+          </div>
+          <div class="g-card-bottom">
+            <div class="g-progress-label"><span class="gl">Month 18 of 24</span><span class="gr">75%</span></div>
+            <div class="g-progress-track"><div class="g-progress-fill" style="width:75%"></div></div>
+            <div class="g-stats">
+              <div class="g-stat"><div class="g-stat-val">$340</div><div class="g-stat-lbl">Reserve</div></div>
+              <div class="g-stat"><div class="g-stat-val">$15</div><div class="g-stat-lbl">Monthly</div></div>
+              <div class="g-stat"><div class="g-stat-val" style="color:var(--green);">100%</div><div class="g-stat-lbl">Paid</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GROUP DETAIL -->
+      <div class="g-detail" id="groupDetail" style="display:none;">
+        <div class="g-detail-header" id="gDetailHeader">
+          <h3>Mkoba Ladies Circle</h3>
+          <p>Rotating savings · Round 4 of 8 · ZSE Unit Trust enabled</p>
+        </div>
+        <div class="g-detail-stats">
+          <div class="gds"><div class="gds-val">$340</div><div class="gds-lbl">Pool Total</div></div>
+          <div class="gds"><div class="gds-val">12</div><div class="gds-lbl">Members</div></div>
+          <div class="gds"><div class="gds-val" style="color:var(--green);">+$48</div><div class="gds-lbl">Returns (ZSE)</div></div>
+          <div class="gds"><div class="gds-val">726</div><div class="gds-lbl">Group Score</div></div>
+        </div>
+        <table class="member-table">
+          <thead>
+            <tr><th>Member</th><th>Contribution</th><th>Score</th><th>Status</th><th>Rounds</th></tr>
+          </thead>
+          <tbody id="memberTableBody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── INVESTMENTS PAGE ── -->
+    <div class="page" id="page-invest">
+      <div style="margin-bottom:1.5rem;">
+        <h2 style="font-size:1.2rem;font-weight:800;">Investment Products</h2>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:0.2rem;">Available to groups with MapotoScore™ 580+ · Your score: 726 ✓</p>
+      </div>
+      <div class="invest-grid">
+        <div class="inv-product">
+          <div class="inv-product-header">
+            <div class="inv-product-icon" style="background:#fdf9ee;"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+            <div><div class="inv-product-name">ZSE Unit Trusts</div><div class="inv-product-cat">Zimbabwe Stock Exchange</div></div>
+          </div>
+          <div class="inv-product-body">
+            <div class="inv-rate">12.4%</div>
+            <div class="inv-rate-label">Annualised return (12-month avg)</div>
+            <div class="inv-bar-track"><div class="inv-bar-fill" style="width:70%;background:linear-gradient(90deg,var(--gold),var(--gold-light));"></div></div>
+            <div class="inv-detail-row"><span class="k">Min. investment</span><span class="v">$10 / group</span></div>
+            <div class="inv-detail-row"><span class="k">Liquidity</span><span class="v">30 days</span></div>
+            <div class="inv-detail-row"><span class="k">Risk level</span><span class="v" style="color:var(--gold);">Medium</span></div>
+            <div class="inv-detail-row"><span class="k">Score required</span><span class="v">580+</span></div>
+            <button class="inv-cta" onclick="alert('Opening ZSE Unit Trust investment form…')">Invest Group Pool →</button>
+          </div>
+        </div>
+        <div class="inv-product">
+          <div class="inv-product-header">
+            <div class="inv-product-icon" style="background:var(--green-pale);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4a2 2 0 012 2v6a2 2 0 01-2 2h-4m-5-4v2"/></svg></div>
+            <div><div class="inv-product-name">Treasury Bills</div><div class="inv-product-cat">Reserve Bank of Zimbabwe</div></div>
+          </div>
+          <div class="inv-product-body">
+            <div class="inv-rate">18.5%</div>
+            <div class="inv-rate-label">Current yield (91-day T-Bill)</div>
+            <div class="inv-bar-track"><div class="inv-bar-fill" style="width:85%;background:linear-gradient(90deg,var(--green),#40c080);"></div></div>
+            <div class="inv-detail-row"><span class="k">Min. investment</span><span class="v">$50 / group</span></div>
+            <div class="inv-detail-row"><span class="k">Liquidity</span><span class="v">91 days</span></div>
+            <div class="inv-detail-row"><span class="k">Risk level</span><span class="v" style="color:var(--green);">Low</span></div>
+            <div class="inv-detail-row"><span class="k">Score required</span><span class="v">550+</span></div>
+            <button class="inv-cta" onclick="alert('Opening T-Bill purchase form…')">Purchase T-Bills →</button>
+          </div>
+        </div>
+        <div class="inv-product">
+          <div class="inv-product-header">
+            <div class="inv-product-icon" style="background:var(--zb-red-pale);"><svg viewBox="0 0 24 24" fill="none" stroke="var(--zb-red)" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+            <div><div class="inv-product-name">Group Micro-Loans</div><div class="inv-product-cat">MapotoApp Lending · ZB Backed</div></div>
+          </div>
+          <div class="inv-product-body">
+            <div class="inv-rate">21%</div>
+            <div class="inv-rate-label">Lending yield (group earns this)</div>
+            <div class="inv-bar-track"><div class="inv-bar-fill" style="width:90%;background:linear-gradient(90deg,var(--zb-red),var(--gold));"></div></div>
+            <div class="inv-detail-row"><span class="k">Borrower score</span><span class="v">680+ required</span></div>
+            <div class="inv-detail-row"><span class="k">Max loan</span><span class="v">$500</span></div>
+            <div class="inv-detail-row"><span class="k">Collateral</span><span class="v">Group history</span></div>
+            <div class="inv-detail-row"><span class="k">Score required</span><span class="v">680+</span></div>
+            <button class="inv-cta" onclick="alert('Opening peer-to-group loan application…')">Enable Lending Pool →</button>
+          </div>
+        </div>
+        <div class="inv-product">
+          <div class="inv-product-header">
+            <div class="inv-product-icon" style="background:#f0f0ff;"><svg viewBox="0 0 24 24" fill="none" stroke="#5040c0" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+            <div><div class="inv-product-name">Fixed Deposit</div><div class="inv-product-cat">ZB Bank · Guaranteed</div></div>
+          </div>
+          <div class="inv-product-body">
+            <div class="inv-rate">9.5%</div>
+            <div class="inv-rate-label">Fixed rate (12-month term)</div>
+            <div class="inv-bar-track"><div class="inv-bar-fill" style="width:45%;background:#8070d0;"></div></div>
+            <div class="inv-detail-row"><span class="k">Min. investment</span><span class="v">$200</span></div>
+            <div class="inv-detail-row"><span class="k">Liquidity</span><span class="v">12 months</span></div>
+            <div class="inv-detail-row"><span class="k">Risk level</span><span class="v" style="color:var(--green);">None</span></div>
+            <div class="inv-detail-row"><span class="k">Score required</span><span class="v">Any</span></div>
+            <button class="inv-cta" onclick="alert('Opening ZB Fixed Deposit form…')">Open Fixed Deposit →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="portfolio-table-wrap">
+        <div class="table-title">Your Group Portfolio</div>
+        <table class="port-table">
+          <thead><tr><th>Product</th><th>Group</th><th>Invested</th><th>Current Value</th><th>Return</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>ZSE Unit Trust</td><td>Mkoba Ladies Circle</td><td>$200.00</td><td>$224.80</td><td class="port-gain pos">+$24.80 (+12.4%)</td><td><span class="status-badge paid">Active</span></td></tr>
+            <tr><td>Treasury Bill</td><td>Gweru Professionals</td><td>$100.00</td><td>$118.50</td><td class="port-gain pos">+$18.50 (+18.5%)</td><td><span class="status-badge paid">Active</span></td></tr>
+            <tr><td>Fixed Deposit</td><td>Chikando Welfare</td><td>$200.00</td><td>$204.90</td><td class="port-gain pos">+$4.90 (+9.5%)</td><td><span class="status-badge paid">Active</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── SCORE SIMULATOR ── -->
+    <div class="page" id="page-score">
+      <div style="margin-bottom:1.5rem;">
+        <h2 style="font-size:1.2rem;font-weight:800;">MapotoScore™ Simulator</h2>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:0.2rem;">Adjust inputs to see how your savings behaviour builds your credit identity</p>
+      </div>
+      <div class="sim-layout">
+        <div class="sim-controls-card">
+          <h3>Credit Behaviour Inputs</h3>
+          <div class="ctrl-group">
+            <div class="ctrl-label">Months of consistent saving <span id="sMonthsLbl">12</span></div>
+            <input type="range" min="1" max="36" value="12" id="sMonths" oninput="calcScore()">
+            <div class="ctrl-hint">Each consistent month builds tenure history worth up to +8 pts</div>
+          </div>
+          <div class="ctrl-group">
+            <div class="ctrl-label">Payment reliability <span id="sRelLbl">85%</span></div>
+            <input type="range" min="50" max="100" value="85" id="sRel" oninput="calcScore()">
+            <div class="ctrl-hint">On-time contributions across all groups</div>
+          </div>
+          <div class="ctrl-group">
+            <div class="ctrl-label">Average monthly contribution <span id="sAmtLbl">$25</span></div>
+            <input type="range" min="5" max="200" value="25" id="sAmt" oninput="calcScore()">
+            <div class="ctrl-hint">Higher amounts signal financial strength</div>
+          </div>
+          <div class="ctrl-group">
+            <div class="ctrl-label">Groups completed <span id="sGrpLbl">2</span></div>
+            <input type="range" min="0" max="10" value="2" id="sGrp" oninput="calcScore()">
+            <div class="ctrl-hint">Each completed round cycle adds credibility</div>
+          </div>
+          <div class="ctrl-group">
+            <div class="ctrl-label">Group size (members) <span id="sMemLbl">10</span></div>
+            <input type="range" min="3" max="30" value="10" id="sMem" oninput="calcScore()">
+            <div class="ctrl-hint">Larger groups signal community trust</div>
+          </div>
+          <div style="margin-top:1.5rem;padding:1rem;background:var(--zb-red-pale);border:1px solid rgba(192,0,42,0.15);border-radius:10px;">
+            <div style="font-size:0.7rem;font-weight:700;color:var(--zb-red);margin-bottom:0.4rem;">BANK DATA SHARING</div>
+            <div style="font-size:0.78rem;color:var(--ink3);line-height:1.5;" id="bankReadiness">Your MapotoScore™ is shared (anonymised) with CBZ, ZB Bank, FBC, and Steward Bank. A score of 640+ makes you eligible for formal credit products.</div>
+          </div>
+        </div>
+
+        <div class="score-result-card">
+          <div class="src-header">
+            <div class="src-gauge">
+              <svg viewBox="0 0 140 140" fill="none">
+                <circle cx="70" cy="70" r="58" stroke="rgba(255,255,255,0.12)" stroke-width="10"/>
+                <circle cx="70" cy="70" r="58" stroke="url(#simGrad)" stroke-width="10" stroke-linecap="round"
+                  id="simArc"
+                  stroke-dasharray="364.42"
+                  stroke-dashoffset="182"
+                  transform="rotate(-90 70 70)"
+                  style="transition:stroke-dashoffset 0.5s ease"/>
+                <defs>
+                  <linearGradient id="simGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="white" stop-opacity="0.6"/>
+                    <stop offset="100%" stop-color="white"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div class="src-gauge-num">
+                <div class="src-num" id="simScore">573</div>
+                <div class="src-lbl">MapotoScore™</div>
+              </div>
+            </div>
+            <div class="src-tier" id="simTier" style="background:rgba(255,255,255,0.15);color:white;">DEVELOPING</div>
+            <div class="src-desc-text" id="simDesc">Building history. 6+ more months of on-time contributions will unlock ZSE unit trust access.</div>
+          </div>
+          <div class="src-body">
+            <div class="eligibility-grid" id="eligGrid">
+              <div class="elig-item off" id="el-loan"><div class="elig-dot"></div>Loan Eligible</div>
+              <div class="elig-item off" id="el-zse"><div class="elig-dot"></div>ZSE Access</div>
+              <div class="elig-item off" id="el-tbill"><div class="elig-dot"></div>T-Bill Access</div>
+              <div class="elig-item on" id="el-group"><div class="elig-dot"></div>Group Verified</div>
+              <div class="elig-item off" id="el-bank"><div class="elig-dot"></div>Bank Visible</div>
+              <div class="elig-item off" id="el-elite"><div class="elig-dot"></div>Elite Status</div>
+            </div>
+            <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;color:var(--muted);margin-bottom:0.6rem;">Score Breakdown</div>
+            <div class="breakdown-list" id="simBreakdown"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AI CHAT PAGE ── -->
+    <div class="page" id="page-chat">
+      <div style="margin-bottom:1.5rem;">
+        <h2 style="font-size:1.2rem;font-weight:800;">MapotoAI Financial Assistant</h2>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:0.2rem;">Powered by Claude · Shona, Ndebele & English · Free for all members</p>
+      </div>
+      <div class="chat-layout">
+        <div class="chat-left-panel">
+          <div class="chat-info">
+            <div class="chat-info-title">Languages</div>
+            <div class="lang-chips">
+              <span class="lang-chip shona">Shona</span>
+              <span class="lang-chip ndebele">Ndebele</span>
+              <span class="lang-chip english">English</span>
+            </div>
+            <div class="chat-info-title">Try asking:</div>
+            <div class="prompt-list">
+              <div class="p-chip" onclick="fireChip(this.dataset.q)" data-q="Chii chinonzi unit trust?">
+                <span class="p-chip-lang">Shona</span>
+                "Chii chinonzi unit trust?"
+              </div>
+              <div class="p-chip" onclick="fireChip(this.dataset.q)" data-q="Ngingasebenzisa njani imali ukutshalwa eZSE?">
+                <span class="p-chip-lang">Ndebele</span>
+                "Ngingasebenzisa njani imali ukutshalwa?"
+              </div>
+              <div class="p-chip" onclick="fireChip(this.dataset.q)" data-q="How does my MapotoScore affect my loan eligibility?">
+                <span class="p-chip-lang">English</span>
+                "How does my score affect loan eligibility?"
+              </div>
+              <div class="p-chip" onclick="fireChip(this.dataset.q)" data-q="What happens if a group member misses a payment?">
+                <span class="p-chip-lang">English</span>
+                "What if a member misses a payment?"
+              </div>
+              <div class="p-chip" onclick="fireChip(this.dataset.q)" data-q="How do Treasury Bills work in Zimbabwe?">
+                <span class="p-chip-lang">English</span>
+                "How do Treasury Bills work in Zimbabwe?"
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-main">
+          <div class="chat-top">
+            <div class="chat-top-av"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+            <div>
+              <div class="chat-top-name">MapotoAI</div>
+              <div class="chat-top-sub">ZB Financial Holdings · Powered by Claude</div>
+            </div>
+            <div class="chat-top-status">Online</div>
+          </div>
+          <div class="chat-msgs" id="chatMsgs">
+            <div class="cmsg">
+              <div class="cmsg-av ai">MA</div>
+              <div class="cmsg-bubble ai">
+                <span class="cmsg-lang">MapotoAI</span>
+                Mangwanani! I'm your MapotoApp financial guide — powered by ZB Financial Holdings. Ask me anything about savings groups, your MapotoScore™, ZSE unit trusts, Treasury Bills, or group management. Available in Shona, Ndebele, or English. 🇿🇼
+              </div>
+            </div>
+          </div>
+          <div class="chat-bottom">
+            <input class="chat-inp" id="chatInp" placeholder="Type your question in any language…" onkeypress="if(event.key==='Enter')chatSend()">
+            <button class="chat-send" onclick="chatSend()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+/* CURSOR */
+const cur=document.getElementById('cur'),ring=document.getElementById('cur-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+function animR(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animR);}
+animR();
+document.querySelectorAll('a,button,.g-card,.qa-btn,.p-chip,.inv-cta,.sidebar-item,.p-chip').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.transform='translate(-50%,-50%) scale(2)';});
+  el.addEventListener('mouseleave',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';});
+});
+
+/* PAGE NAVIGATION */
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(i=>i.classList.remove('active'));
+  if(el) el.classList.add('active');
+  if(id==='score') { setTimeout(calcScore,100); }
+}
+
+/* GROUP DETAIL */
+const groupData = {
+  mkoba: {
+    name:'Mkoba Ladies Circle', sub:'Rotating savings · Round 4 of 8 · ZSE Unit Trust enabled',
+    pool:'$340',members:'12',returns:'+$48',score:'726',
+    rows:[
+      {name:'Rutendo Tafara',init:'RT',color:'#c0002a20',tc:'var(--zb-red)',contrib:'$28.33',score:'726',status:'paid',rounds:'4'},
+      {name:'Nomsa Sibanda',init:'NS',color:'#0f8a4a20',tc:'var(--green)',contrib:'$28.33',score:'698',status:'paid',rounds:'4'},
+      {name:'Farai Mhango',init:'FM',color:'#c9992a20',tc:'var(--gold)',contrib:'$28.33',score:'712',status:'paid',rounds:'3'},
+      {name:'Sisi Ziki',init:'SZ',color:'#5040c020',tc:'#5040c0',contrib:'$28.33',score:'654',status:'paid',rounds:'4'},
+      {name:'Chipo Murambwe',init:'CM',color:'#c0002a20',tc:'var(--zb-red)',contrib:'$28.33',score:'680',status:'paid',rounds:'2'},
+      {name:'Loveness Dube',init:'LD',color:'#0f8a4a20',tc:'var(--green)',contrib:'$28.33',score:'590',status:'pending',rounds:'4'},
+    ]
+  },
+  gweru: {
+    name:'Gweru Professionals', sub:'Investment savings · Quarter 2 of 4 · T-Bill enabled',
+    pool:'$560',members:'8',returns:'+$35',score:'698',
+    rows:[
+      {name:'Tinashe Moyo',init:'TM',color:'#0f8a4a20',tc:'var(--green)',contrib:'$70',score:'710',status:'paid',rounds:'2'},
+      {name:'Blessing Ncube',init:'BN',color:'#c9992a20',tc:'var(--gold)',contrib:'$70',score:'688',status:'paid',rounds:'1'},
+      {name:'Rutendo Tafara',init:'RT',color:'#c0002a20',tc:'var(--zb-red)',contrib:'$70',score:'726',status:'paid',rounds:'2'},
+      {name:'Patience Chisvo',init:'PC',color:'#5040c020',tc:'#5040c0',contrib:'$70',score:'642',status:'missed',rounds:'2'},
+    ]
+  },
+  burial: {
+    name:'Chikando Welfare Society', sub:'Burial society · Month 18 of 24 · Reserve active',
+    pool:'$340',members:'6',returns:'+$0',score:'740',
+    rows:[
+      {name:'Rutendo Tafara',init:'RT',color:'#c0002a20',tc:'var(--zb-red)',contrib:'$15',score:'726',status:'paid',rounds:'18'},
+      {name:'Agnes Sibanda',init:'AS',color:'#0f8a4a20',tc:'var(--green)',contrib:'$15',score:'748',status:'paid',rounds:'18'},
+      {name:'Ruth Moyo',init:'RM',color:'#c9992a20',tc:'var(--gold)',contrib:'$15',score:'695',status:'paid',rounds:'17'},
+    ]
+  }
+};
+
+function showGroupDetail(key){
+  const d=groupData[key];
+  document.getElementById('gDetailHeader').innerHTML=`<h3>${d.name}</h3><p>${d.sub}</p>`;
+  document.querySelector('#groupDetail .g-detail-stats').innerHTML=`
+    <div class="gds"><div class="gds-val">${d.pool}</div><div class="gds-lbl">Pool Total</div></div>
+    <div class="gds"><div class="gds-val">${d.members}</div><div class="gds-lbl">Members</div></div>
+    <div class="gds"><div class="gds-val" style="color:var(--green);">${d.returns}</div><div class="gds-lbl">Returns</div></div>
+    <div class="gds"><div class="gds-val">${d.score}</div><div class="gds-lbl">Group Score</div></div>`;
+  const tb=document.getElementById('memberTableBody');
+  tb.innerHTML=d.rows.map(r=>`
+    <tr>
+      <td><span class="mem-av" style="background:${r.color};color:${r.tc};">${r.init}</span>${r.name}</td>
+      <td><span style="font-family:'JetBrains Mono',monospace;">${r.contrib}</span></td>
+      <td><span style="font-family:'JetBrains Mono',monospace;font-weight:600;">${r.score}</span></td>
+      <td><span class="status-badge ${r.status}">${r.status==='paid'?'✓ Paid':r.status==='pending'?'⏳ Pending':'✗ Missed'}</span></td>
+      <td>${r.rounds}</td>
+    </tr>`).join('');
+  const det=document.getElementById('groupDetail');
+  det.style.display='block';
+  det.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* SCORE SIMULATOR */
+function calcScore(){
+  const months=+document.getElementById('sMonths').value;
+  const rel=+document.getElementById('sRel').value;
+  const amt=+document.getElementById('sAmt').value;
+  const grp=+document.getElementById('sGrp').value;
+  const mem=+document.getElementById('sMem').value;
+
+  document.getElementById('sMonthsLbl').textContent=months;
+  document.getElementById('sRelLbl').textContent=rel+'%';
+  document.getElementById('sAmtLbl').textContent='$'+amt;
+  document.getElementById('sGrpLbl').textContent=grp;
+  document.getElementById('sMemLbl').textContent=mem;
+
+  const mS=Math.min(300,months*8.3);
+  const rS=Math.min(200,(rel-50)*4);
+  const aS=Math.min(150,Math.sqrt(amt)*10);
+  const gS=Math.min(100,grp*20);
+  const memS=Math.min(50,mem*1.7);
+  const score=Math.min(900,Math.round(300+mS+rS+aS+gS+memS));
+
+  document.getElementById('simScore').textContent=score;
+  const circ=364.42;
+  const pct=(score-300)/600;
+  document.getElementById('simArc').setAttribute('stroke-dashoffset',(circ-(circ*pct)).toFixed(1));
+
+  const tiers=[
+    {min:0,   tier:'UNSCORED',    color:'rgba(255,255,255,0.12)', desc:'No savings history yet. Join a MapotoApp group to start building your financial identity.'},
+    {min:450,  tier:'DEVELOPING',  color:'rgba(255,255,255,0.15)', desc:'Building history. 6+ months of consistent contributions will unlock ZSE access.'},
+    {min:580,  tier:'ESTABLISHED', color:'rgba(245,200,80,0.25)',  desc:'Solid record. ZSE unit trusts and T-Bills now accessible for your group.'},
+    {min:680,  tier:'TRUSTED',     color:'rgba(15,200,100,0.2)',   desc:'Excellent behaviour. Full lending, investment access, and bank credit profile active.'},
+    {min:800,  tier:'ELITE',       color:'rgba(160,200,255,0.2)',  desc:'Top 5% of MapotoApp users. All products unlocked. Priority bank lending available.'},
+  ];
+  let t=tiers[0];
+  for(const tier of tiers) if(score>=tier.min) t=tier;
+
+  document.getElementById('simTier').textContent=t.tier;
+  document.getElementById('simTier').style.background=t.color;
+  document.getElementById('simDesc').textContent=t.desc;
+
+  const setEl=(id,on)=>{const el=document.getElementById(id);el.className='elig-item '+(on?'on':'off');el.children[0].className='elig-dot';};
+  setEl('el-loan',score>=680); setEl('el-zse',score>=580); setEl('el-tbill',score>=550);
+  setEl('el-group',mem>=3); setEl('el-bank',score>=640); setEl('el-elite',score>=800);
+
+  const breakdown=[
+    ['Savings tenure',Math.round(mS),300],
+    ['Reliability',Math.round(rS),200],
+    ['Contribution',Math.round(aS),150],
+    ['Rounds done',Math.round(gS),100],
+    ['Group size',Math.round(memS),50],
+  ];
+  document.getElementById('simBreakdown').innerHTML=breakdown.map(([l,v,mx])=>`
+    <div class="bd-row">
+      <span class="bd-label">${l}</span>
+      <div class="bd-track"><div class="bd-fill" style="width:${Math.round(v/mx*100)}%"></div></div>
+      <span class="bd-val">+${v}</span>
+    </div>`).join('');
+}
+setTimeout(calcScore,200);
+
+/* AI CHAT */
+const aiResp={
+  'unit trust':{lang:'Shona Response',text:'Unit trust, kana kuti "unit trust fund," ndiyo nzira yekuchengeta mari pamwe nevamwe vanhu. Mari yenyu yese inosanganiswa uye inodhindwa muripo (investment) nezvigadziriso zvakawanda — shares, bonds, nezvimwe. Izvi zvinoderedza njodzi yako. Mune Zimbabwe, unogona kutanga ne$10 chete kupfurikidza MapotoApp! 🇿🇼'},
+  'zse':{lang:'Ndebele Response',text:'I-ZSE (Zimbabwe Stock Exchange) yindawo lapho abantu bethenga lathengisa amashea. Nge-MapotoApp, iqembu lenu lingatshalela imali ngokuhlanganyela emazweni e-ZSE unit trusts — lokuqala ngemali encane. I-MapotoScore™ yenu ingavula ukufinyelela lokhu uma ingaphezulu kuka-580!'},
+  'loan':{lang:'English Response',text:'Your MapotoScore™ directly determines loan eligibility. Score 640+: you become visible to CBZ, ZB Bank, FBC, and Steward Bank as a creditworthy borrower. Score 680+: eligible for peer-to-group loans up to $500, using your group\'s savings history as collateral. Score 800+: priority access to full bank lending products. No salary slip, no payslip, no existing bank account required.'},
+  'miss':{lang:'English Response',text:'If a member misses a payment on MapotoApp: (1) An automated SMS/USSD reminder is sent immediately, (2) The group admin is notified in real-time on the app, (3) The member\'s MapotoScore™ is docked proportionally, (4) After 3 consecutive misses, the group can vote to suspend the member. The full audit trail is immutably recorded — no disputes by memory alone, ever.'},
+  'tbill':{lang:'English Response',text:'Treasury Bills (T-Bills) are short-term government debt instruments issued by the Reserve Bank of Zimbabwe. They are currently yielding ~18.5% on 91-day bills — one of the safest investments in Zimbabwe since they are government-backed. Through MapotoApp, your group can pool savings to meet the minimum investment threshold and access this product. Score of 550+ required.'},
+  'default':{lang:'MapotoAI · ZB Financial Holdings',text:'Great question! MapotoApp is ZB Financial Holdings\' dedicated platform for Zimbabwe\'s informal savings economy. I can help you understand: savings group management, your MapotoScore™, ZSE unit trusts, Treasury Bills, group lending, or EcoCash payment flows. What would you like to explore?'}
+};
+
+function getResp(t){
+  const l=t.toLowerCase();
+  if(l.includes('unit trust')||l.includes('chinonzi')) return aiResp['unit trust'];
+  if(l.includes('zse')||l.includes('stock')||l.includes('tshalwa')||l.includes('imali')) return aiResp['zse'];
+  if(l.includes('loan')||l.includes('borrow')||l.includes('credit')||l.includes('score')) return aiResp['loan'];
+  if(l.includes('miss')||l.includes('payment')) return aiResp['miss'];
+  if(l.includes('treasury')||l.includes('t-bill')||l.includes('tbill')) return aiResp['tbill'];
+  return aiResp['default'];
+}
+
+function appendCMsg(side,text,lang){
+  const msgs=document.getElementById('chatMsgs');
+  const div=document.createElement('div');
+  div.className='cmsg '+(side==='user'?'user':'');
+  div.innerHTML=`<div class="cmsg-av ${side==='user'?'us':'ai'}">${side==='user'?'RT':'MA'}</div>
+    <div class="cmsg-bubble ${side==='user'?'us':'ai'}">
+      ${lang?`<span class="cmsg-lang">${lang}</span>`:''}${text}
+    </div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function fireChip(q){ document.getElementById('chatInp').value=q; chatSend(); }
+
+function chatSend(){
+  const inp=document.getElementById('chatInp');
+  const txt=inp.value.trim(); if(!txt) return;
+  appendCMsg('user',txt,'');
+  inp.value='';
+  const typing=document.createElement('div');
+  typing.id='typing';typing.className='cmsg';
+  typing.innerHTML='<div class="cmsg-av ai">MA</div><div class="cmsg-bubble ai" style="opacity:0.5;font-size:0.75rem;font-style:italic;">MapotoAI is thinking…</div>';
+  document.getElementById('chatMsgs').appendChild(typing);
+  document.getElementById('chatMsgs').scrollTop=9999;
+  setTimeout(()=>{
+    const t=document.getElementById('typing'); if(t) t.remove();
+    const r=getResp(txt);
+    appendCMsg('ai',r.text,r.lang);
+  },1300);
+}
+</script>
+</body>
+</html>
